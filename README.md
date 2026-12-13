@@ -20,7 +20,7 @@ dan mencatat HPP; setiap pembelian menambah stok dan mencatat PPN Masukan.
 | **Lisensi** | [Apache License 2.0](LICENSE) — bebas dipakai, dimodifikasi, dan disebarluaskan, termasuk untuk komersial, dengan atribusi. Lihat [`LICENSE`](LICENSE). |
 | **Bahasa & stack** | Python (Flask, SQLAlchemy, Waitress), JavaScript vanilla, HTML/CSS — database SQLite secara default, bisa PostgreSQL/MySQL lewat `DATABASE_URL`. |
 | **Status** | Final / siap pakai — 18 test integrasi lulus (`pytest`), data demo tersedia langsung setelah dijalankan. |
-| **Menjalankan** | Termux, laptop, VPS, atau Docker. Lihat bagian "Cara Menjalankan" di bawah. |
+| **Menjalankan** | Laptop/komputer, VPS, atau Docker. Lihat bagian "Cara Menjalankan" di bawah. |
 | **Repository** | https://github.com/rezkihunter/erp-umkm |
 
 ## Fitur
@@ -40,20 +40,20 @@ Desain UI **mobile-first**: navigasi bawah jempol-friendly di HP, target sentuh
 ≥48px, input font 16px (tidak zoom otomatis di iOS), sidebar di desktop,
 tampilan cetak khusus invoice.
 
-## Cara Menjalankan (Termux / laptop)
+## Cara Menjalankan
 
-Butuh Python 3.11+. Di Termux: `pkg install python` bila belum ada.
+Butuh Python 3.11+ terpasang di sistemmu.
 
 ```bash
 git clone https://github.com/rezkihunter/erp-umkm.git
 cd erp-umkm        # lewati baris ini bila sudah berada di folder project
 python3 -m venv .venv
-source .venv/bin/activate                  # Termux/Linux/macOS
+source .venv/bin/activate                  # Linux/macOS
 pip install -r requirements.txt
 python3 run.py                             # server jalan, data demo dibuat otomatis
 ```
 
-Buka **http://localhost:8000** di browser (di HP yang sama dengan Termux).
+Buka **http://localhost:8000** di browser.
 Port bisa diganti: `PORT=8080 python3 run.py`.
 
 > Catatan: bila port 8000 sudah dipakai aplikasi lain di mesinmu, pakai port lain
