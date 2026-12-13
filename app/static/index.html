@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>ERP UMKM Indonesia — Stok, Penjualan & Akuntansi</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login-view" class="login-wrap">
+  <main class="login-card" aria-labelledby="login-title">
+    <div class="brand">
+      <div class="brand-badge" aria-hidden="true">🛒</div>
+      <h1 id="login-title">ERP UMKM</h1>
+      <p>Stok · Penjualan · Akuntansi & PPN<br>dalam satu aplikasi</p>
+    </div>
+    <form id="login-form">
+      <label for="login-username">Username</label>
+      <input id="login-username" name="username" autocomplete="username" required
+             placeholder="mis. admin" enterkeyhint="next">
+      <label for="login-password">Password</label>
+      <input id="login-password" name="password" type="password" autocomplete="current-password"
+             required placeholder="••••••••" enterkeyhint="go">
+      <p id="login-error" class="form-error" role="alert" hidden></p>
+      <button type="submit" class="btn btn-primary btn-block btn-lg" id="login-btn">Masuk</button>
+    </form>
+    <div class="demo-box">
+      <p><strong>Akun demo</strong> (klik untuk isi otomatis):</p>
+      <div class="demo-btns">
+        <button type="button" class="btn btn-ghost btn-sm" data-demo="admin">Admin</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-demo="kasir">Kasir</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-demo="akuntan">Akuntan</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div id="app-view" hidden>
+  <aside class="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-brand"><span aria-hidden="true">🛒</span> ERP UMKM</div>
+    <nav id="side-nav">
+      <button class="nav-btn is-active" data-page="dashboard">🏠 <span>Beranda</span></button>
+      <button class="nav-btn" data-page="kasir">🧾 <span>Kasir / Jual</span></button>
+      <button class="nav-btn" data-page="produk">📦 <span>Produk</span></button>
+      <button class="nav-btn" data-page="pembelian" data-roles="admin,akuntan">🚚 <span>Pembelian</span></button>
+      <button class="nav-btn" data-page="laporan" data-roles="admin,akuntan">📊 <span>Laporan</span></button>
+      <button class="nav-btn" data-page="jurnal" data-roles="admin,akuntan">📒 <span>Jurnal</span></button>
+    </nav>
+    <div class="sidebar-user">
+      <div id="user-info" class="user-info"></div>
+      <button id="logout-btn" class="btn btn-ghost btn-block">Keluar</button>
+    </div>
+  </aside>
+
+  <header class="topbar">
+    <div class="topbar-brand"><span aria-hidden="true">🛒</span> ERP UMKM</div>
+    <div id="topbar-user" class="topbar-user"></div>
+  </header>
+
+  <main id="page" class="page" tabindex="-1"></main>
+
+  <!-- Navigasi bawah khusus HP: jempol-friendly, target sentuh besar -->
+  <nav id="bottom-nav" class="bottom-nav" aria-label="Navigasi cepat">
+    <button class="nav-btn is-active" data-page="dashboard">🏠<span>Beranda</span></button>
+    <button class="nav-btn" data-page="kasir">🧾<span>Kasir</span></button>
+    <button class="nav-btn" data-page="produk">📦<span>Produk</span></button>
+    <button class="nav-btn" data-page="pembelian" data-roles="admin,akuntan">🚚<span>Beli</span></button>
+    <button class="nav-btn" data-page="laporan" data-roles="admin,akuntan">📊<span>Laporan</span></button>
+  </nav>
+</div>
+
+<!-- Modal invoice + area cetak -->
+<div id="modal" class="modal-backdrop" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h2 id="modal-title">Invoice</h2>
+    <div id="modal-body"></div>
+    <div class="modal-actions">
+      <button id="modal-print" class="btn btn-primary">🖨️ Cetak</button>
+      <button id="modal-close" class="btn btn-ghost">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div id="print-area" class="print-area" aria-hidden="true"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
