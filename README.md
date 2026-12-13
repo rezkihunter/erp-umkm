@@ -1,11 +1,27 @@
 # ERP UMKM Indonesia
 
+![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)
+![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3.x-000000?logo=flask&logoColor=white)
+
 Aplikasi web **stok, penjualan (kasir), pembelian, akuntansi, dan PPN** untuk UMKM —
 satu aplikasi, jalan di HP dan laptop, tanpa server database terpisah.
 
 Semua transaksi uang membuat **jurnal akuntansi otomatis yang selalu balance**
 (debit = kredit, di-enforce di kode). Setiap penjualan langsung mengurangi stok
 dan mencatat HPP; setiap pembelian menambah stok dan mencatat PPN Masukan.
+
+## Tentang Repository
+
+| | |
+|---|---|
+| **Nama** | `erp-umkm` |
+| **Deskripsi** | ERP untuk UMKM Indonesia: stok, kasir/penjualan, pembelian, jurnal akuntansi otomatis, laporan laba-rugi/neraca, dan rekap PPN Coretax-ready — mobile-first, siap pakai. |
+| **Lisensi** | [Apache License 2.0](LICENSE) — bebas dipakai, dimodifikasi, dan disebarluaskan, termasuk untuk komersial, dengan atribusi. Lihat [`LICENSE`](LICENSE). |
+| **Bahasa & stack** | Python (Flask, SQLAlchemy, Waitress), JavaScript vanilla, HTML/CSS — database SQLite secara default, bisa PostgreSQL/MySQL lewat `DATABASE_URL`. |
+| **Status** | Final / siap pakai — 18 test integrasi lulus (`pytest`), data demo tersedia langsung setelah dijalankan. |
+| **Menjalankan** | Termux, laptop, VPS, atau Docker. Lihat bagian "Cara Menjalankan" di bawah. |
+| **Repository** | https://github.com/rezkihunter/erp-umkm |
 
 ## Fitur
 
@@ -29,8 +45,8 @@ tampilan cetak khusus invoice.
 Butuh Python 3.11+. Di Termux: `pkg install python` bila belum ada.
 
 ```bash
-git clone <url-repo-lab-mu> erp-umkm      # atau sudah berada di folder ini
-cd erp-umkm
+git clone https://github.com/rezkihunter/erp-umkm.git
+cd erp-umkm        # lewati baris ini bila sudah berada di folder project
 python3 -m venv .venv
 source .venv/bin/activate                  # Termux/Linux/macOS
 pip install -r requirements.txt
@@ -130,3 +146,14 @@ balance ditolak, export CSV, ganti password, dan pembuatan user oleh admin.
 | `COOKIE_SECURE` | `0` | `1` bila di belakang HTTPS. |
 | `HOST` / `PORT` | `0.0.0.0` / `8000` | Alamat server. |
 | `FLASK_DEBUG` | `0` | `1` untuk mode debug Flask (jangan di produksi). |
+
+## Lisensi
+
+Copyright 2026 rezkihunter
+
+Dilensikan di bawah **Apache License, Version 2.0** ("Lisensi"). Kamu boleh
+menggunakan, menyalin, memodifikasi, dan/atau mendistribusikan perangkat lunak
+ini — termasuk untuk tujuan komersial — selama mematuhi ketentuan dalam
+[`LICENSE`](LICENSE) (antara lain menyertakan salinan lisensi dan pemberitahuan
+atribusi pada distribusi). Perangkat lunak disediakan apa adanya, tanpa jaminan
+apa pun, sebagaimana dinyatakan dalam lisensi tersebut.
