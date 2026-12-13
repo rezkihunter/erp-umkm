@@ -1,0 +1,25 @@
+name: Usulan Fitur
+description: Usulkan fitur atau perbaikan baru
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    attributes:
+      label: Masalah / kebutuhan
+      description: Jelaskan masalah yang ingin diselesaikan fitur ini.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Usulan solusi
+      description: Gambarkan perilaku yang diinginkan.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Alternatif yang dipertimbangkan
+      description: Cara lain yang sudah kamu pikirkan, bila ada.
+  - type: textarea
+    attributes:
+      label: Konteks tambahan
+      description: Contoh penggunaan nyata (mis. jenis usaha dan alurnya) membantu penilaian prioritas.

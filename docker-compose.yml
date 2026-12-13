@@ -1,0 +1,26 @@
+services:
+  erp-umkm:
+    build: .
+    container_name: erp-umkm
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      # Wajib diganti dengan string acak yang panjang sebelum menjalankan:
+      #   export SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
+      SECRET_KEY: "${SECRET_KEY:?SECRET_KEY wajib di-set, lihat README bagian deployment}"
+      COOKIE_SECURE: "${COOKIE_SECURE:-0}"
+      DATABASE_URL: "sqlite:////app/data/erp_umkm.db"
+      HOST: "0.0.0.0"
+      PORT: "8000"
+    volumes:
+      - erp-data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  erp-data:

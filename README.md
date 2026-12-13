@@ -3,6 +3,8 @@
 ![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-3.x-000000?logo=flask&logoColor=white)
+[![CI](https://github.com/rezkihunter/erp-umkm/actions/workflows/ci.yml/badge.svg)](https://github.com/rezkihunter/erp-umkm/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/rezkihunter/erp-umkm)](https://github.com/rezkihunter/erp-umkm/releases)
 
 Aplikasi web **stok, penjualan (kasir), pembelian, akuntansi, dan PPN** untuk UMKM —
 satu aplikasi, jalan di HP dan laptop, tanpa server database terpisah.
@@ -22,6 +24,43 @@ dan mencatat HPP; setiap pembelian menambah stok dan mencatat PPN Masukan.
 | **Status** | Final / siap pakai — 18 test integrasi lulus (`pytest`), data demo tersedia langsung setelah dijalankan. |
 | **Menjalankan** | Laptop/komputer, VPS, atau Docker. Lihat bagian "Cara Menjalankan" di bawah. |
 | **Repository** | https://github.com/rezkihunter/erp-umkm |
+| **Versi** | [v1.0.0](https://github.com/rezkihunter/erp-umkm/releases/tag/v1.0.0) — lihat [`CHANGELOG.md`](CHANGELOG.md) |
+
+## Arsitektur
+
+```mermaid
+flowchart LR
+    U[Pengguna<br/>browser HP / laptop] -->|REST JSON + cookie sesi| API[Flask API<br/>app/api.py]
+    API --> SVC[Layer Bisnis<br/>app/services.py]
+    SVC --> ORM[SQLAlchemy<br/>app/models.py]
+    ORM --> DB[(SQLite default<br/>atau PostgreSQL/MySQL)]
+    SVC -->|jurnal otomatis<br/>debit = kredit| JRN[Jurnal Umum<br/>Journal + JournalLine]
+    API -->|halaman statis| UI[SPA Vanilla JS<br/>app/static/]
+```
+
+Prinsip inti: **tidak ada transaksi uang tanpa jurnal**, dan jurnal tidak bisa
+tersimpan bila tidak balance — invarian ini dijaga di `app/services.py`
+(`add_journal`) dan dibuktikan oleh test otomatis.
+
+```mermaid
+erDiagram
+    CATEGORY ||--o{ PRODUCT : memiliki
+    SUPPLIER ||--o{ PURCHASE : menerbitkan
+    PURCHASE ||--|{ PURCHASE_ITEM : berisi
+    PRODUCT ||--o{ PURCHASE_ITEM : dibeli
+    PRODUCT ||--o{ SALE_ITEM : dijual
+    CUSTOMER ||--o{ SALE : melakukan
+    SALE ||--|{ SALE_ITEM : berisi
+    USER ||--o{ SALE : mencatat
+    USER ||--o{ PURCHASE : mencatat
+    JOURNAL ||--|{ JOURNAL_LINE : berisi
+    SALE ||--o{ JOURNAL : "jurnal (source)"
+    PURCHASE ||--o{ JOURNAL : "jurnal (source)"
+```
+
+Semua nominal harga disimpan sebagai **integer rupiah** (DPP, di luar PPN)
+dengan snapshot harga beli/jual per baris transaksi, sehingga laporan lama
+tetap benar meskipun harga produk berubah kemudian hari.
 
 ## Fitur
 
@@ -88,6 +127,15 @@ docker build -t erp-umkm .
 docker run -p 8000:8000 -e SECRET_KEY="ganti-dengan-string-acak-panjang" erp-umkm
 ```
 
+Atau dengan Docker Compose (database persisten dalam volume `erp-data`,
+healthcheck ke `/api/health`):
+
+```bash
+export SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
+docker compose up -d --build
+docker compose logs -f        # hentikan: docker compose down
+```
+
 Database default SQLite (`erp_umkm.db`, file lokal — sudah di-gitignore).
 Untuk skala lebih besar, set `DATABASE_URL` ke PostgreSQL/MySQL
 (lihat `.env.example`). Selalu backup file database secara berkala.
@@ -98,8 +146,17 @@ Untuk skala lebih besar, set `DATABASE_URL` ke PostgreSQL/MySQL
 erp-umkm/
 ├── run.py                  # entry point server (Waitress)
 ├── requirements.txt
-├── Dockerfile
+├── Dockerfile / docker-compose.yml
 ├── .env.example            # contoh konfigurasi (tanpa nilai asli)
+├── CONTRIBUTING.md         # panduan kontribusi & menjalankan test
+├── SECURITY.md             # kebijakan keamanan & checklist hardening
+├── CODE_OF_CONDUCT.md
+├── CHANGELOG.md
+├── LICENSE                 # Apache License 2.0
+├── .github/
+│   ├── workflows/ci.yml    # CI: pytest di Python 3.11 & 3.12
+│   ├── ISSUE_TEMPLATE/     # template laporan bug & usulan fitur
+│   └── PULL_REQUEST_TEMPLATE.md
 ├── app/
 │   ├── __init__.py         # factory aplikasi Flask
 │   ├── database.py         # engine & session SQLAlchemy
@@ -111,6 +168,29 @@ erp-umkm/
 │   └── static/             # frontend SPA (index.html, style.css, app.js)
 └── tests/                  # pytest: alur jual, stok, PPN, balance, RBAC
 ```
+
+## API Ringkas
+
+Base path `/api`, format JSON, autentikasi cookie sesi (kecuali login & health).
+Kode di `[]` = role yang diizinkan.
+
+| Method & path | Fungsi | Role |
+|---|---|---|
+| `POST /api/login` · `POST /api/logout` · `GET /api/me` | Sesi login | publik / semua |
+| `POST /api/change-password` | Ganti password sendiri | semua |
+| `POST /api/users` | Buat user baru | admin |
+| `GET /api/health` | Healthcheck | publik |
+| `GET /api/dashboard` | Ringkasan + grafik 7 hari | semua |
+| `GET/POST /api/categories` | Kategori produk | baca: semua · buat: admin |
+| `GET /api/products` · `POST /api/products` · `PUT /api/products/{id}` | Master produk (query `?q=` untuk cari) | baca: semua · tulis: admin, akuntan |
+| `GET/POST /api/suppliers` · `GET/POST /api/customers` | Supplier & pelanggan | baca: semua |
+| `POST/GET /api/purchases` | Pembelian stok | admin, akuntan |
+| `POST/GET /api/sales` · `GET /api/sales/{id}` | Penjualan & detail invoice | semua |
+| `GET /api/reports/laba-rugi` · `/neraca` · `/ppn` | Laporan keuangan | admin, akuntan |
+| `GET /api/journals` · `POST /api/journals/manual` | Jurnal umum & jurnal manual | admin, akuntan |
+| `GET /api/export/transactions.csv` · `/export/ppn.csv` | Export Coretax-ready | admin, akuntan |
+
+Respons error konsisten: `{"error": "..."}` dengan status `400/401/403/404/409`.
 
 ## Test
 
@@ -136,6 +216,41 @@ balance ditolak, export CSV, ganti password, dan pembuatan user oleh admin.
 - Penjualan dicatat **tunai** (langsung masuk Kas). Piutang/tempo belum termasuk.
 - Semua uang disimpan sebagai integer rupiah (tanpa float) agar jurnal aman
   dari error pembulatan.
+
+## Troubleshooting
+
+- **`Address already in use` / port 8000 sudah terpakai** — jalankan dengan port
+  lain: `PORT=8080 python3 run.py`, lalu buka `http://localhost:8080`.
+- **`ModuleNotFoundError: No module named 'flask'`** — virtual environment belum
+  aktif atau dependensi belum terinstall. Aktifkan `.venv` lalu jalankan
+  `pip install -r requirements.txt` (di Windows: `.venv\Scripts\activate`).
+- **Lupa password semua admin** — reset manual oleh pemilik server/database:
+
+  ```bash
+  python3 - <<'EOF'
+  from app import create_app
+  from app.database import get_db
+  from app.auth import hash_password
+  from app.models import User
+
+  create_app()  # inisialisasi engine database
+  db = get_db()
+  user = db.query(User).filter_by(username="admin").first()
+  user.password_hash = hash_password("password-baru-123")  # ganti dengan password pilihanmu
+  db.commit()
+  print("Password admin berhasil direset")
+  EOF
+  ```
+- **Perubahan kode tidak muncul** — restart server (`python3 run.py`); muat ulang
+  browser dengan hard-refresh bila aset lama masih ter-cache.
+
+## Roadmap / Belum Termasuk
+
+- Piutang & penjualan tempo, retur/refund, diskon dan ongkir.
+- Penyesuaian stok opname dengan jurnal penyesuaian.
+- Filter laporan per periode dan paginasi daftar transaksi.
+- Submit langsung ke Coretax (saat ini export CSV Coretax-ready).
+- Aplikasi mobile native (saat ini web responsif yang berjalan di browser HP).
 
 ## Konfigurasi (environment variable)
 

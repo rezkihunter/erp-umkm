@@ -1,0 +1,35 @@
+name: Laporan Bug
+description: Laporkan perilaku yang tidak sesuai harapan
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    attributes:
+      label: Apa yang terjadi?
+      description: Jelaskan bug secara singkat dan jelas.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Langkah reproduksi
+      description: Urutan langkah agar bug bisa direproduksi orang lain.
+      placeholder: |
+        1. Login sebagai ...
+        2. Buka halaman ...
+        3. Klik ...
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Perilaku yang diharapkan
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Lingkungan
+      description: Sistem operasi, versi Python, browser, dan cara menjalankan (langsung/Docker/VPS).
+      placeholder: "mis. Ubuntu 24.04, Python 3.12, Chrome, jalan via python3 run.py"
+  - type: textarea
+    attributes:
+      label: Log / screenshot
+      description: Tempel pesan error atau screenshot bila ada. Jangan sertakan password, token, atau data sensitif.
